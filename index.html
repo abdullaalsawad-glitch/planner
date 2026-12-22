@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My 2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My 2027">
+<meta name="claude:search" content="A 2027 life planner with today’s tasks, a weekly habit tracker, goal progress, a weekly review and a grocery list. Tick, add and edit items in a calm teal and marigold layout.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef4f1;--card:#fff;--ink:#12343b;--mute:#557278;--line:#d5e3df;--hero:#12504f;--sun:#f5b32f;--coral:#e8664f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d2024;--card:#153036;--ink:#e8f3f0;--mute:#9bb8b7;--line:#28484e;--hero:#1a5d5a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d2024;--card:#153036;--ink:#e8f3f0;--mute:#9bb8b7;--line:#28484e;--hero:#1a5d5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}h1{font-size:52px;font-weight:800;line-height:1}h2{font-size:24px;margin:22px 0 10px}
+header{background:var(--hero);color:#fff;border-radius:28px 28px 28px 6px;padding:22px}
+#year{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin-top:16px}#year i{height:12px;border-radius:3px;background:#fff3}#year i.past{background:var(--sun)}#year i.now{background:var(--coral)}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}nav a{padding:8px 13px;border-radius:99px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap}nav a.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);padding:12px 14px;border-radius:14px;margin-bottom:8px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.done .grow{text-decoration:line-through;color:var(--mute)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:none;border-radius:10px;min-width:34px;min-height:34px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px}
+textarea{min-height:90px;margin-bottom:6px}label{font-weight:600}
+.habit{display:block}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}.days button.on{background:var(--sun);border-color:var(--sun);color:#12343b;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--coral)}
+small{color:var(--mute)}
+</style>
+<main>
+<header><h1>2027</h1><div id="sub"></div><div id="year" aria-hidden="true"></div></header>
+<nav id="nav"></nav>
+<p id="msg" role="status"></p>
+<div id="view"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const now=new Date(),mon=add(now,-((now.getDay()+6)%7)),wk=iso(mon);
+const tabs={today:'Today',habits:'Habits',goals:'Goals',review:'Weekly review',groceries:'Groceries'};
+let data={"tasks": [{"text": "Write three goals for January", "done": false}, {"text": "30-minute walk", "done": false}], "habits": [{"name": "Drink 2 litres of water", "days": []}, {"name": "Read 10 pages", "days": []}, {"name": "Move for 30 minutes", "days": []}, {"name": "Lights out by 11", "days": []}], "goals": [{"name": "Read more", "now": 0, "target": 12, "unit": "books"}, {"name": "Run regularly", "now": 0, "target": 100, "unit": "runs"}, {"name": "Learn to cook new dishes", "now": 0, "target": 24, "unit": "dishes"}], "review": {}, "groceries": [{"text": "Eggs", "done": false}, {"text": "Tomatoes", "done": false}]},ref=true;
+try{data={...data,...JSON.parse(localStorage.getItem('planner2027'))}}catch(e){}
+const left=Math.ceil((new Date(2027,0,1)-now)/864e5);
+$('sub').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(left>0?`, ${left} days until the new year`:'');
+const week=now.getFullYear()<2027?-1:now.getFullYear()>2027?52:Math.floor((now-new Date(2027,0,1))/6048e5);
+$('year').innerHTML=Array.from({length:52},(_,i)=>`<i class="${i<week?'past':i==week?'now':''}"></i>`).join('');
+const tab=()=>tabs[location.hash.slice(1)]?location.hash.slice(1):'today';
+function save(){try{localStorage.setItem('planner2027',JSON.stringify(data));$('msg').textContent=''}catch(e){$('msg').textContent='Couldn’t save. Turn off Private Browsing and try again.'}}
+function streak(h){let d=now,n=0;if(!h.days.includes(iso(d)))d=add(d,-1);while(h.days.includes(iso(d))){n++;d=add(d,-1)}return n}
+const checks=k=>data[k].map((x,i)=>`<div class="row ${x.done?'done':''}"><input type="checkbox" data-a="tick" data-k="${k}" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.text)}"><span class="grow">${esc(x.text)}</span><button data-a="del" data-k="${k}" data-i="${i}" aria-label="Remove">×</button></div>`).join('')||'<p>Nothing here yet. Add the first one below.</p>';
+const adder=(k,p)=>`<input type="text" data-add="${k}" placeholder="${p}, then press Enter">`;
+function render(){
+const t=tab();$('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" class="${k==t?'on':''}">${v}</a>`).join('');
+if(!ref){$('view').innerHTML='';return}
+let h='';
+if(t=='today'){const d=data.tasks.filter(x=>x.done).length;h=`<h2>${d} of ${data.tasks.length} done</h2>`+checks('tasks')+adder('tasks','Add a task')}
+if(t=='groceries')h='<h2>Shopping list</h2>'+checks('groceries')+adder('groceries','Add an item');
+if(t=='habits')h='<h2>This week</h2>'+data.habits.map((x,i)=>`<div class="row habit"><b>${esc(x.name)}</b> <small>${streak(x)}-day streak</small><div class="days">${[...'MTWTFSS'].map((l,j)=>{const d=iso(add(mon,j));return`<button data-a="day" data-i="${i}" data-d="${d}" class="${x.days.includes(d)?'on':''}" aria-pressed="${x.days.includes(d)}" aria-label="${d}">${l}</button>`}).join('')}</div></div>`).join('')+adder('habits','Add a habit');
+if(t=='goals')h='<h2>Goals for the year</h2>'+data.goals.map((g,i)=>`<div class="row"><div class="grow"><b>${esc(g.name)}</b><br><small>${+g.now} of ${+g.target} ${esc(g.unit)}</small><div class="bar"><b style="width:${Math.min(100,g.now/g.target*100)}%"></b></div></div><button data-a="step" data-i="${i}" data-n="-1" aria-label="Less">−</button><button data-a="step" data-i="${i}" data-n="1" aria-label="More">+</button></div>`).join('');
+if(t=='review'){const r=data.review[wk]||{};h=`<h2>Week of ${mon.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</h2>`+[['wins','What went well'],['hard','What was hard'],['next','Focus for next week']].map(([k,l])=>`<label>${l}<textarea data-r="${k}">${esc(r[k]||'')}</textarea></label>`).join('')}
+$('view').innerHTML=h}
+$('view').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i,k,d,n}=b.dataset;let key=k;
+if(a=='tick')data[k][i].done=b.checked;
+if(a=='del')data[k].splice(i,1);
+if(a=='day'){key='habits';const x=data.habits[i].days,j=x.indexOf(d);j<0?x.push(d):x.splice(j,1)}
+if(a=='step'){key='goals';const g=data.goals[i];g.now=Math.max(0,g.now+ +n)}
+save(key);render()};
+$('view').onkeydown=e=>{const k=e.target.dataset.add,v=e.target.value?.trim();if(!k||e.key!='Enter'||!v)return;data[k].push(k=='habits'?{name:v,days:[]}:{text:v,done:false});save(k);render()};
+$('view').onchange=e=>{const k=e.target.dataset.r;if(!k)return;(data.review[wk]??={})[k]=e.target.value;save('review')};
+addEventListener('hashchange',render);render();
+</script>
