@@ -1,0 +1,195 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Planner</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Planner">
+<meta name="claude:search" content="A life planner for any year with today’s tasks, a weekly habit tracker, goals, skills to learn and things to do. Tick, add and edit items in a calm teal and marigold layout.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef4f1;--card:#fff;--ink:#12343b;--mute:#557278;--line:#d5e3df;--hero:#12504f;--sun:#f5b32f;--coral:#e8664f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d2024;--card:#153036;--ink:#e8f3f0;--mute:#9bb8b7;--line:#28484e;--hero:#1a5d5a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d2024;--card:#153036;--ink:#e8f3f0;--mute:#9bb8b7;--line:#28484e;--hero:#1a5d5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}h1{font-size:52px;font-weight:800;line-height:1}h2{font-size:24px;margin:22px 0 10px}
+header{background:var(--hero);color:#fff;border-radius:28px 28px 28px 6px;padding:22px}
+#year{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin-top:16px}#year i{height:12px;border-radius:3px;background:#fff3}#year i.past{background:var(--sun)}#year i.now{background:var(--coral)}
+nav{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}nav a{padding:8px 13px;border-radius:99px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap}nav a.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);padding:12px 14px;border-radius:14px;margin-bottom:8px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.done .grow{text-decoration:line-through;color:var(--mute)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--hero);flex:none}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:none;border-radius:10px;min-width:34px;min-height:34px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px}
+textarea{min-height:90px;margin-bottom:6px}label{font-weight:600}
+.habit{display:block}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}.days button.on{background:var(--sun);border-color:var(--sun);color:#12343b;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--coral)}
+small{color:var(--mute)}
+input:not([type=checkbox]):not([data-add]),select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;min-height:46px;margin-bottom:8px}
+header{background:linear-gradient(140deg,color-mix(in srgb,var(--hero) 65%,#000),var(--hero) 60%,color-mix(in srgb,var(--hero) 80%,#fff));box-shadow:0 14px 32px #0c3b4540}
+#score{display:flex;align-items:center;gap:16px;margin-top:16px}
+#ring{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;transition:.4s}
+#ring span{width:76px;height:76px;border-radius:50%;background:color-mix(in srgb,var(--hero) 65%,#000);display:grid;place-items:center;font:800 24px 'Bricolage Grotesque',system-ui}
+#score b{display:block;font:800 22px 'Bricolage Grotesque',system-ui}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;gap:6px}
+nav a{background:var(--card);border:1px solid var(--line)}
+.row{border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 3px 10px #0c3b450f}
+.row.done{background:color-mix(in srgb,var(--sun) 18%,var(--card))}
+input[type=checkbox]{appearance:none;width:28px;height:28px;border:2px solid var(--mute);border-radius:50%;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--sun);border-color:var(--sun);animation:pop .3s}
+input[type=checkbox]:checked::after{content:'✓';color:#12343b;font-weight:800}
+h2{margin-top:28px}button{transition:transform .1s}button:active{transform:scale(.94)}
+@keyframes pop{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav a.on{background:var(--hero);border-color:var(--hero);color:#fff}
+</style>
+<main>
+<header><div style="display:flex;flex-wrap:wrap;gap:14px;align-items:stretch"><div><h1 id="yr"></h1><div id="sub"></div></div><div id="rem" style="flex:1;min-width:220px;background:#ffffff1a;border-radius:16px;padding:10px 14px"></div></div><div id="tip" style="margin-top:14px;background:#ffffff1a;border-radius:16px;padding:10px 14px"></div><div id="dream" style="margin-top:14px"></div><div id="score" role="status"></div><div id="year" aria-hidden="true"></div></header>
+<p style="text-align:right;margin:10px 0 0"><span id="colors"></span> <button id="th" style="padding:4px 12px"></button></p>
+<p style="text-align:right;margin:8px 0 0"><small>Background </small><span id="bgs"></span></p>
+<nav id="nav"></nav>
+<p id="msg" role="status"></p>
+<div id="view"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const now=new Date(),base=add(now,-((now.getDay()+6)%7)),y=now.getFullYear();let mon=base,wk=iso(mon),off=0;
+const tabs={today:'Today',habits:'Habits',goals:'Goals',skills:'Skills to learn',todo:'Things to do',good:'Good things to do',prayer:'Prayers',quran:'Quran',sleep:'Sleep',money:'Money',dates:'Dates',notes:'Notes',messages:'My messages',graph:'Progress'};
+let data={"tasks": [{"text": "Write three goals for January", "done": false}, {"text": "30-minute walk", "done": false}], "habits": [{"name": "Drink 2 litres of water", "days": []}, {"name": "Read 10 pages", "days": []}, {"name": "Move for 30 minutes", "days": []}, {"name": "Lights out by 11", "days": []}], "goals": [{"name": "Read more", "now": 0, "target": 12, "unit": "books"}, {"name": "Run regularly", "now": 0, "target": 100, "unit": "runs"}, {"name": "Learn to cook new dishes", "now": 0, "target": 24, "unit": "dishes"}], "review": {}, "groceries": [{"text": "Eggs", "done": false}, {"text": "Tomatoes", "done": false}]},ref=true;
+try{data={...data,...JSON.parse(localStorage.getItem('planner2027'))}}catch(e){}
+data.routine??={a:[{text:'Example task for Sunday to Wednesday'}],b:[{text:'Example task for Thursday to Saturday'}]};
+data.ticks??={};data.months??={};data.goals.forEach(g=>g.y??=y);
+const today=iso(now),group=now.getDay()<4?'a':'b',names={a:'Sunday to Wednesday',b:'Thursday to Saturday'};
+const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],td=now.getDay();
+data.days??=Object.fromEntries(D.map((n,i)=>['d'+i,(data.routine[i<4?'a':'b']||[]).map(x=>({...x}))]));
+data.skills??=[];data.todo??=[];data.good??=[];
+data.steps??={};
+data.mood??={};
+const M=['Bad','Good'];
+let mo=0;
+const list=k=>/^d\d$/.test(k)?(data.days[k]??=[]):k.startsWith('m:')?(data.months[k]??=[]):data[k];
+$('yr').textContent=y;
+$('sub').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const week=Math.floor((now-new Date(y,0,1))/6048e5);
+$('year').innerHTML=Array.from({length:52},(_,i)=>`<i class="${i<Math.min(week,51)?'past':i==Math.min(week,51)?'now':''}"></i>`).join('');
+const tab=()=>tabs[location.hash.slice(1)]?location.hash.slice(1):'today';
+function save(){try{localStorage.setItem('planner2027',JSON.stringify(data));$('msg').textContent=''}catch(e){$('msg').textContent='Couldn’t save. Turn off Private Browsing and try again.'}}
+function streak(h){let d=now,n=0;if(!h.days.includes(iso(d)))d=add(d,-1);while(h.days.includes(iso(d))){n++;d=add(d,-1)}return n}
+const checks=k=>list(k).map((x,i)=>`<div class="row ${x.done?'done':''}"><input type="checkbox" data-a="tick" data-k="${k}" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.text)}"><span class="grow">${esc(x.text)}</span><button data-a="del" data-k="${k}" data-i="${i}" aria-label="Remove">×</button></div>`).join('')||'<p>Nothing here yet. Add the first one below.</p>';
+const adder=(k,p)=>`<input type="text" data-add="${k}" placeholder="${p}, then press Enter">`;
+const bar=()=>`<p><button data-a="week" data-n="-1" aria-label="Previous week">‹</button> <button data-a="week" data-n="0">This week</button> <button data-a="week" data-n="1" aria-label="Next week">›</button></p>`;
+const P=['Fajr','Dhuhr','Asr','Maghrib','Isha'],bd=x=>(+x).toFixed(3);
+const nice=k=>new Date(k+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const x=(a,i)=>`<button data-a="${a}" data-i="${i}" aria-label="Remove">×</button>`;
+function jar(total){const g=data.jar;if(!g)return'';const p=Math.max(0,Math.min(1,total/g.price)),h=p*130;
+return`<div class="row habit" style="text-align:center"><svg viewBox="0 0 120 170" width="150" role="img" aria-label="Jar ${Math.floor(p*100)}% full"><clipPath id="jc"><rect x="12" y="28" width="96" height="134" rx="22"/></clipPath><rect x="12" y="${162-h}" width="96" height="${h}" fill="var(--sun)" clip-path="url(#jc)"/><rect x="12" y="28" width="96" height="134" rx="22" fill="none" stroke="currentColor" stroke-width="4"/><rect x="28" y="8" width="64" height="18" rx="5" fill="var(--coral)"/></svg><div><b>${esc(g.name)}: ${Math.floor(p*100)}%</b></div><small>${p>=1?'You reached your goal!':'BD '+bd(g.price-total)+' to go'}</small></div>`}
+function daily(){const pr=data.prayers?.[today]||[],box=(attr,on,label)=>`<div class="row ${on?'done':''}"><input type="checkbox" ${attr} ${on?'checked':''} aria-label="${esc(label)}"><span class="grow">${esc(label)}</span></div>`;
+return'<h2>Habits</h2>'+(data.habits.map((h,i)=>box(`data-a="day" data-i="${i}" data-d="${today}"`,h.days.includes(today),h.name)).join('')||'<p>Add habits in the Habits tab.</p>')
++'<h2>Prayers</h2>'+['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(p=>box(`data-a="pray" data-i="${p}"`,pr.includes(p),p)).join('')
++`<h2>Sleep</h2><input type="number" id="sl" min="0" max="12" step="0.5" value="${data.sleep?.[today]??''}" placeholder="Hours slept last night" aria-label="Hours slept"><h2>Quran</h2><p>Today: <b>${data.quran?.[today]||0}</b> pages</p><input id="qp" type="number" min="1" step="1" placeholder="Pages you just read" aria-label="Pages read"><p><button data-a="quran" data-i="1">Add pages</button></p><h2>Today’s note</h2><textarea id="nt" aria-label="Today’s note" placeholder="Ideas, or how your day went">${esc(data.notes?.[today]||'')}</textarea>`}
+function extra(t){
+data.prayers??={};data.sleep??={};data.money??=[];data.dates??=[];data.notes??={};
+if(t=='prayer'){const l=data.prayers[today]||[];return`<h2>Today: ${l.length} of 5</h2>`+P.map(p=>`<div class="row"><input type="checkbox" data-a="pray" data-i="${p}" ${l.includes(p)?'checked':''} aria-label="${p}"><span class="grow">${p}</span></div>`).join('')+'<h2>Last 7 days</h2>'+Array.from({length:7},(_,j)=>{const k=iso(add(now,-j));return`<div class="row"><span class="grow">${nice(k)}</span>${(data.prayers[k]||[]).length} of 5</div>`}).join('')}
+if(t=='messages')return`<h2>My messages (${(data.messages||[]).length})</h2><p>One of these appears at random each day.</p><textarea id="ms" placeholder="Write one message on each line" aria-label="New messages"></textarea><p><button data-a="msg">Add messages</button></p>`+(data.messages||[]).map((m,i)=>`<div class="row"><span class="grow">${esc(m)}</span>${x('delmsg',i)}</div>`).join('');
+if(t=='quran'){const q=data.quran??={},all=Object.values(q).reduce((n,p)=>n+p,0),p=all%604;
+return`<h2>Quran reading</h2><div class="row habit"><b>${p} of 604 pages</b> <small>${Math.floor(all/604)} times completed</small><div class="bar" style="height:16px"><b style="width:${p/604*100}%"></b></div></div><p>Today: <b>${q[today]||0}</b> pages</p><input id="qp" type="number" min="1" step="1" placeholder="Pages you just read" aria-label="Pages read"><p><button data-a="quran" data-i="1">Add pages</button> <button data-a="quran" data-i="-1">Remove pages</button></p>`+Object.keys(q).filter(k=>q[k]).sort().reverse().slice(0,7).map(k=>`<div class="row"><span class="grow">${nice(k)}</span>${q[k]} pages</div>`).join('')}
+if(t=='sleep'){const v=Array.from({length:14},(_,j)=>{const d=add(now,j-13);return{d,h:data.sleep[iso(d)]}}),X=j=>30+j*21,Y=h=>130-h*10;
+return`<h2>Hours slept last night</h2><input type="number" id="sl" min="0" max="12" step="0.5" value="${data.sleep[today]??''}" placeholder="For example 7.5" aria-label="Hours slept"><div class="row habit"><svg viewBox="0 0 320 155" width="100%" fill="currentColor" font-size="10" role="img" aria-label="Sleep: ${v.map(p=>p.h??'none').join(', ')}">`+[0,4,8,12].map(h=>`<line x1="30" x2="303" y1="${Y(h)}" y2="${Y(h)}" stroke="var(--line)"/><text x="6" y="${Y(h)+3}">${h}h</text>`).join('')+v.map((p,j)=>(p.h!=null&&v[j+1]?.h!=null?`<line x1="${X(j)}" y1="${Y(p.h)}" x2="${X(j+1)}" y2="${Y(v[j+1].h)}" stroke="#4c7fd6" stroke-width="3"/>`:'')+(p.h!=null?`<circle cx="${X(j)}" cy="${Y(p.h)}" r="4" fill="#4c7fd6"/>`:'')+(j%2?`<text x="${X(j)}" y="150" text-anchor="middle">${p.d.getDate()}</text>`:'')).join('')+'</svg></div>'}
+if(t=='money'){const d=new Date(y,now.getMonth()+mo,1),m=iso(d).slice(0,7),l=data.money.map((e,i)=>({...e,i})).filter(e=>e.date.startsWith(m)),sum=k=>bd(l.filter(e=>e.kind==k).reduce((n,e)=>n+e.amt,0));
+const total=data.money.reduce((n,e)=>n+(e.kind=='Saved'?e.amt:e.kind=='Took out'?-e.amt:0),0);
+return`<div class="row habit" style="background:var(--sun);color:#12343b"><b>My savings</b><h1>BD ${bd(total)}</h1></div><input id="sv" type="number" min="0" step="0.001" placeholder="Amount in BD" aria-label="Savings amount"><p><button data-a="save" data-i="Saved">Add to savings</button> <button data-a="save" data-i="Took out">Take out</button></p><h2>Savings goal jar</h2>${jar(total)}<input id="jn" type="text" placeholder="What do you want?" value="${esc(data.jar?.name||'')}" aria-label="Goal name"><input id="jp" type="number" min="0" step="0.001" placeholder="Price in BD" value="${data.jar?.price||''}" aria-label="Goal price"><p><button data-a="jar">Set goal</button></p><h2>${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><p><button data-a="mo" data-n="-1" aria-label="Previous month">‹</button> <button data-a="mo" data-n="0">This month</button> <button data-a="mo" data-n="1" aria-label="Next month">›</button></p><div class="row"><span class="grow">Spent <b>BD ${sum('Spent')}</b></span><span>Saved <b>BD ${sum('Saved')}</b></span></div><h2>Add spending</h2><input id="ma" type="number" min="0" step="0.001" placeholder="Amount in BD" aria-label="Amount"><input id="mn" type="text" placeholder="What for?" aria-label="What for"><p><button data-a="money">Add</button></p>`+l.map(e=>`<div class="row"><span class="grow">${esc(e.note||e.kind)}<br><small>${e.kind}, ${nice(e.date)}</small></span>BD ${bd(e.amt)}${x('delm',e.i)}</div>`).join('')}
+if(t=='dates'){const t0=new Date(today+'T00:00');return`<h2>My big dream</h2><input id="gn" type="text" placeholder="Your one big goal" value="${esc(data.dream?.name||'')}" aria-label="Dream"><input id="gd" type="date" value="${data.dream?.date||''}" aria-label="Dream date"><p><button data-a="dream">Start countdown</button></p>`+'<h2>Important dates</h2>'+data.dates.map((e,i)=>{let d=new Date(e.date+'T00:00');if(e.yearly){const at=Y=>new Date(Y,+e.date.slice(5,7)-1,+e.date.slice(8));d=at(y);if(d<t0)d=at(y+1)}return{...e,i,d,n:Math.round((d-t0)/864e5)}}).sort((a,b)=>(a.n<0)-(b.n<0)||a.n-b.n).map(e=>`<div class="row"><span class="grow">${esc(e.name)}<br><small>${nice(iso(e.d))}${e.yearly?', every year':''}</small></span><b>${e.n==0?'Today':e.n>0?e.n+' days':'Passed'}</b>${x('deld',e.i)}</div>`).join('')+'<input id="dn" type="text" placeholder="Birthday, exam or appointment" aria-label="Name"><input id="dd" type="date" aria-label="Date"><label><input type="checkbox" id="dy"> Repeats every year</label><p><button data-a="date">Add date</button></p>'}
+if(t=='notes')return`<h2>Today’s note</h2><textarea id="nt" aria-label="Today’s note" placeholder="Ideas, or how your day went">${esc(data.notes[today]||'')}</textarea><p><button>Save note</button></p>`+Object.keys(data.notes).filter(k=>k!=today&&data.notes[k]).sort().reverse().map(k=>`<div class="row habit"><small>${nice(k)}</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(data.notes[k])}</div></div>`).join('')}
+function act(a,i,on){const v=id=>$(id).value.trim();
+if(a=='msg'){const n=v('ms').split('\n').map(m=>m.trim()).filter(Boolean);if(!n.length)return true;(data.messages??=[]).push(...n);save();render();return true}
+if(a=='delmsg'){data.messages.splice(i,1);save();render();return true}
+if(a=='pray'){const l=data.prayers[today]??=[];on?l.push(i):l.splice(l.indexOf(i),1)}
+else if(a=='money'){if(!(+v('ma')>0))return true;data.money.push({kind:'Spent',amt:+v('ma'),note:v('mn'),date:mo?iso(new Date(y,now.getMonth()+mo,1)):today})}
+else if(a=='save'){if(!(+v('sv')>0))return true;data.money.push({kind:i,amt:+v('sv'),note:'',date:today})}
+else if(a=='quran'){const n=Math.floor(+v('qp'));if(!(n>0))return true;const q=data.quran??={};q[today]=Math.max(0,(q[today]||0)+n*i)}
+else if(a=='jar'){if(!(+v('jp')>0))return true;data.jar={name:v('jn')||'My goal',price:+v('jp')}}
+else if(a=='dream'){if(!v('gn')||!v('gd'))return true;data.dream={name:v('gn'),date:v('gd')}}
+else if(a=='date'){if(!v('dn')||!v('dd'))return true;data.dates.push({name:v('dn'),date:v('dd'),yearly:$('dy').checked})}
+else if(a=='delm')data.money.splice(i,1);else if(a=='deld')data.dates.splice(i,1);else return false;
+save();render();return true}
+function render(){
+const t=tab();$('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" class="${k==t?'on':''}">${v}</a>`).join('');
+if(!ref){$('view').innerHTML='';return}
+let h='';
+if(t=='today'){const done=data.ticks[today]||[];
+h='<h2>How was my day?</h2><p>'+[1,0].map(i=>{const m=M[i],on=data.mood[today]===i;return`<button data-a="mood" data-n="${i}" aria-pressed="${on}" style="padding:8px 14px;margin:0 6px 6px 0;${on?'background:var(--sun);color:#12343b;font-weight:600':''}">${m}</button>`}).join('')+'</p>'+D.map((n,j)=>{const i=(td+j)%7,k='d'+i;return`<h2>${D[i]}${j?'':' (today)'}</h2>`+list(k).map((x,m)=>{const on=!j&&done.includes(x.text);return`<div class="row ${on?'done':''}">${j?'':`<input type="checkbox" data-a="rt" data-i="${m}" ${on?'checked':''} aria-label="${esc(x.text)}">`}<span class="grow">${esc(x.text)}</span><button data-a="del" data-k="${k}" data-i="${m}" aria-label="Remove">×</button></div>`}).join('')+adder(k,'Add a task for '+D[i])+(j?'':daily()+'<h2>The coming days</h2>')}).join('')}
+if(t=='skills'||t=='todo'||t=='good')h=`<h2>${tabs[t]}</h2>`+checks(t)+adder(t,{skills:'Add a skill',todo:'Add something to do',good:'Add a good thing to do'}[t]);
+if(t=='graph'){const ds=Array.from({length:14},(_,j)=>add(now,j-13)),ticked=(l,k)=>l.filter(x=>x.done&&x.on==k).length;
+const md=Array.from({length:14},(_,j)=>({d:ds[j],v:data.mood[iso(ds[j])]})),mx=j=>65+j*19,my=v=>100-v*75;
+h='<h2>Last 14 days</h2>'+`<div class="row habit"><b>My day</b><svg viewBox="0 0 320 125" width="100%" role="img" aria-label="My day: ${md.map(p=>M[p.v]||'no answer').join(', ')}" fill="currentColor" font-size="10">`
++M.map((m,i)=>`<line x1="60" x2="315" y1="${my(i)}" y2="${my(i)}" stroke="var(--line)"/><text x="2" y="${my(i)+3}">${m}</text>`).join('')
++md.map((p,j)=>(p.v!=null&&md[j+1]?.v!=null?`<line x1="${mx(j)}" y1="${my(p.v)}" x2="${mx(j+1)}" y2="${my(md[j+1].v)}" stroke="var(--coral)" stroke-width="3"/>`:'')+(p.v!=null?`<circle cx="${mx(j)}" cy="${my(p.v)}" r="4" fill="var(--coral)"/>`:'')+(j%2?`<text x="${mx(j)}" y="120" text-anchor="middle">${p.d.getDate()}</text>`:'')).join('')+'</svg></div>'+[
+['Daily tasks','#e8664f',k=>(data.ticks[k]||[]).length],
+['Habits','#d99a0b',k=>data.habits.filter(x=>x.days.includes(k)).length],
+['Prayers','#2f9e8f',k=>(data.prayers?.[k]||[]).length],
+['Quran pages','#b5652f',k=>data.quran?.[k]||0],
+['Sleep (hours)','#4c7fd6',k=>data.sleep?.[k]??null],
+['Money spent (BD)','#9a63c7',k=>(data.money||[]).filter(e=>e.date==k&&e.kind=='Spent').reduce((n,e)=>n+e.amt,0)],
+['Money saved (BD)','#4e9e45',k=>(data.money||[]).filter(e=>e.date==k&&e.kind=='Saved').reduce((n,e)=>n+e.amt,0)],
+].map(([l,col,f])=>{const v=ds.map(d=>f(iso(d))),top=Math.max(0,...v),
+p=10**Math.floor(Math.log10(top||1)),max=l=='Prayers'?5:l.startsWith('Sleep')?12:top<=4?4:[1,2,4,6,8,10].find(m=>m*p>=top)*p,
+X=j=>36+j*21,Y=n=>90-n/max*70,num=n=>+n.toFixed(3),ticks=max==5?[0,1,2,3,4,5]:[0,max/4,max/2,max*3/4,max];
+return`<div class="row habit"><b>${l}</b><svg viewBox="0 0 320 115" width="100%" role="img" aria-label="${l}: ${v.map((n,j)=>ds[j].getDate()+' '+(n==null?'no entry':num(n))).join(', ')}" fill="currentColor" font-size="9">`
++ticks.map(n=>`<line x1="34" x2="311" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="29" y="${Y(n)+3}" text-anchor="end">${num(n)}</text>`).join('')
++v.map((n,j)=>(n!=null&&v[j+1]!=null?`<line x1="${X(j)}" y1="${Y(n)}" x2="${X(j+1)}" y2="${Y(v[j+1])}" stroke="${col}" stroke-width="2.5"/>`:'')
++(n==null?'':`<circle cx="${X(j)}" cy="${Y(n)}" r="3" fill="${col}"/>${n?`<text x="${X(j)}" y="${Y(n)-6}" text-anchor="middle" font-size="8">${num(n)}</text>`:''}`)
++(j%2?`<text x="${X(j)}" y="108" text-anchor="middle">${ds[j].getDate()}</text>`:'')).join('')+'</svg></div>'}).join('')}
+if(t=='habits')h=`<h2>Week of ${mon.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</h2>`+bar()+data.habits.map((x,i)=>`<div class="row habit"><b>${esc(x.name)}</b> <small>${streak(x)}-day streak</small> <button data-a="del" data-k="habits" data-i="${i}" style="float:right" aria-label="Delete ${esc(x.name)}">×</button><div class="days">${[...'MTWTFSS'].map((l,j)=>{const d=iso(add(mon,j));return`<button data-a="day" data-i="${i}" data-d="${d}" class="${x.days.includes(d)?'on':''}" aria-pressed="${x.days.includes(d)}" aria-label="${d}">${l}</button>`}).join('')}</div></div>`).join('')+adder('habits','Add a habit');
+if(t=='goals'){const d=new Date(y,now.getMonth()+mo,1),gy=d.getFullYear(),mk='m:'+iso(d).slice(0,7);
+h=`<h2>${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><p><button data-a="mo" data-n="-1" aria-label="Previous month">‹</button> <button data-a="mo" data-n="0">This month</button> <button data-a="mo" data-n="1" aria-label="Next month">›</button></p>`+checks(mk)+adder(mk,'Add a monthly goal')
++`<h2>Goals for ${gy}</h2>`+data.goals.map((g,i)=>g.y!=gy?'':`<div class="row"><div class="grow"><b>${esc(g.name)}</b><br><small>${+g.now} of ${+g.target} ${esc(g.unit)}</small><div class="bar"><b style="width:${Math.min(100,g.now/g.target*100)}%"></b></div></div><button data-a="step" data-i="${i}" data-n="-1" aria-label="Less">−</button><button data-a="step" data-i="${i}" data-n="1" aria-label="More">+</button><button data-a="del" data-k="goals" data-i="${i}" aria-label="Remove">×</button></div>`).join('')+`<input type="text" data-add="goals" data-y="${gy}" placeholder="Add a year goal, like: Read books, 12">`}
+$('view').innerHTML=extra(t)||h;remind()}
+function score(){const dn=data.ticks[today]||[],t=list('d'+td),
+total=t.length+data.habits.length+5,done=t.filter(x=>dn.includes(x.text)).length+data.habits.filter(h=>h.days.includes(today)).length+(data.prayers?.[today]||[]).length,
+p=Math.round(done/total*100),sc=data.score??={};
+if(sc[today]!==p){sc[today]=p;save()}
+let d=p>=80?now:add(now,-1),n=0;while(sc[iso(d)]>=80){n++;d=add(d,-1)}
+$('score').innerHTML=`<div id="ring" style="background:conic-gradient(var(--sun) ${p*3.6}deg,#ffffff26 0)"><span>${p}%</span></div><div><b>${p==100?'Perfect day!':p>=80?'Locked in 🔥':p>=40?'Keep going':'Lock in'}</b>${done} of ${total} done today<br>🔥 ${n}-day locked-in streak</div>`}
+function dream(){const g=data.dream;let h='<a href="#dates" style="color:#fff">✨ Set your big dream</a>';
+if(g){const n=Math.round((new Date(g.date+'T00:00')-new Date(today+'T00:00'))/864e5);
+h=`<div style="font:800 24px 'Bricolage Grotesque',system-ui">✨ ${n>0?n+(n==1?' day':' days')+' to '+esc(g.name):n==0?'Today is the day: '+esc(g.name):esc(g.name)+': date passed'}</div>`}
+$('dream').innerHTML=h}
+const TIPS=["Start with the smallest task. Moving is easier than starting.", "One good day is built one tick at a time.", "Put your phone away for the next 25 minutes.", "Missed yesterday? Today counts just as much.", "Drink some water before you decide you are tired.", "Do the hard thing first, then enjoy the rest.", "Small steps every day beat one big push.", "Sleep is part of the plan, not a break from it.", "Be as kind to yourself as you are to a friend.", "Finish one thing before you open another.", "Your future self will thank you for today.", "Ask for help when something feels too heavy.", "Tidy one small space and feel the difference.", "You do not need to feel ready to begin.", "Compare yourself with last week, not with others.", "Take a short walk and let your mind rest.", "Write it down so your head can relax.", "Save a little today, even a very small amount.", "Call or message someone you care about.", "Three finished tasks are better than ten half done.", "Rest is fine. Quitting on your dream is not needed.", "Read one page. You may end up reading ten.", "Say thank you for one thing today.", "Plan tomorrow before you go to bed.", "When it gets boring, that is when habits grow.", "Choose one thing that matters and protect time for it.", "A slow day is still a day you can use.", "Keep the promise you made to yourself this morning.", "Notice what went right, not only what went wrong.", "Lock in for ten minutes and see where it takes you."];
+function pick(){const mine=data.messages||[],l=mine.length?mine:TIPS,p=data.pick;
+if(p&&p.date==today&&l.includes(p.text))return p.text;
+const o=l.filter(m=>m!=p?.text),a=o.length?o:l,text=a[Math.floor(Math.random()*a.length)];data.pick={date:today,text};save();return text}
+function remind(){$('tip').innerHTML='<b>Today’s advice</b><div>'+esc(pick())+'</div>';dream();score();const t0=new Date(today+'T00:00');
+const l=(data.dates||[]).map(e=>{let d=new Date(e.date+'T00:00');if(e.yearly){const at=Y=>new Date(Y,+e.date.slice(5,7)-1,+e.date.slice(8));d=at(y);if(d<t0)d=at(y+1)}return{name:e.name,n:Math.round((d-t0)/864e5)}}).filter(e=>e.n>=0).sort((a,b)=>a.n-b.n).slice(0,3);
+$('rem').innerHTML='<b>Coming up</b>'+(l.map(e=>`<div>${esc(e.name)}: ${e.n==0?'today':e.n==1?'tomorrow':'in '+e.n+' days'}</div>`).join('')||'<div>No important dates yet. Add one in Dates.</div>')}
+$('view').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i,k,d,n}=b.dataset;let key=k;
+if(act(a,i,b.checked))return;
+if(a=='week'){off=+n?off+ +n:0;mon=add(base,off*7);wk=iso(mon);return render()}
+if(a=='mo'){mo=+n?mo+ +n:0;return render()}
+if(a=='mood'){key='mood';data.mood[today]=+n}
+if(a=='tick'){const x=list(k)[i];x.done=b.checked;x.on=b.checked?today:''}
+if(a=='rt'){const x=list('d'+td)[i].text,l=data.ticks[today]??=[],j=l.indexOf(x);j<0?l.push(x):l.splice(j,1)}
+if(a=='del')list(k).splice(i,1);
+if(a=='day'){key='habits';const x=data.habits[i].days,j=x.indexOf(d);j<0?x.push(d):x.splice(j,1)}
+if(a=='step'){key='goals';const g=data.goals[i];const v=Math.max(0,g.now+ +n);data.steps[today]=Math.max(0,(data.steps[today]||0)+v-g.now);g.now=v}
+save(key);render()};
+$('view').onkeydown=e=>{const k=e.target.dataset.add,v=e.target.value?.trim();if(!k||e.key!='Enter'||!v)return;const m=v.match(/^(.*?),\s*(\d+)$/);
+list(k).push(k=='habits'?{name:v,days:[]}:k=='goals'?{name:m?m[1]:v,now:0,target:m&&+m[2]||1,unit:'',y:+e.target.dataset.y}:{text:v,done:false});save(k);render()};
+$('view').onchange=e=>{const k=e.target.dataset.r;if(!k)return;(data.review[wk]??={})[k]=e.target.value;save('review')};
+$('view').addEventListener('change',e=>{const{id,value}=e.target;
+if(id=='nt'){(data.notes??={})[today]=value;save()}
+if(id=='sl'){data.sleep??={};if(value==='')delete data.sleep[today];else data.sleep[today]=Math.min(12,Math.max(0,+value));save();render()}});
+const root=document.documentElement,isDark=()=>data.theme?data.theme=='dark':!!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+function theme(){if(data.theme&&root)root.dataset.theme=data.theme;$('th').textContent=isDark()?'☀️ Light mode':'🌙 Dark mode'}
+$('th').onclick=()=>{data.theme=isDark()?'light':'dark';save();theme();back()};theme();
+const C={Teal:'#12504f',Blue:'#1d4e89',Purple:'#5b3a8c',Pink:'#a3335f',Red:'#9b2c2c',Black:'#23262b'};
+function paint(){if(data.color)root?.style?.setProperty('--hero',data.color);
+$('colors').innerHTML=Object.entries(C).map(([n,c])=>`<button data-c="${c}" aria-label="${n}" style="background:${c};width:30px;min-width:30px;height:30px;min-height:30px;border-radius:50%;margin-right:5px;${(data.color||C.Teal)==c?'outline:3px solid var(--sun)':''}"></button>`).join('')}
+function back(){const c=data.bg;if(c)root?.style?.setProperty('--bg',`color-mix(in srgb,${c} ${isDark()?'30%,#000':'18%,#fff'})`);
+$('bgs').innerHTML=Object.entries(C).map(([n,v])=>`<button data-c="${v}" aria-label="${n} background" style="background:color-mix(in srgb,${v} 45%,#fff);width:30px;min-width:30px;height:30px;min-height:30px;border-radius:50%;margin-left:5px;${c==v?'outline:3px solid var(--sun)':''}"></button>`).join('')}
+$('bgs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;data.bg=c;save();back()};
+$('colors').onclick=e=>{const c=e.target.dataset.c;if(!c)return;data.color=c;save();paint()};paint();back();
+addEventListener('hashchange',render);render();
+</script>
